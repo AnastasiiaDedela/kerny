@@ -100,5 +100,9 @@ export function FormError({ children }: { children: ReactNode }) {
 export function FieldError({ children }: { children: ReactNode }) {
   if (!children) return null;
 
-  return <p className="text-destructive px-1 text-xs leading-[15px]">{children}</p>;
+  return (
+    <p role="alert" className="text-destructive px-1 text-xs leading-[15px]">
+      {children}
+    </p>
+  );
 }
