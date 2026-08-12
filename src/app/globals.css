@@ -246,11 +246,6 @@
   animation: os-marquee-down var(--os-duration, 26s) linear infinite;
 }
 
-.os-marquee:hover .os-marquee-up,
-.os-marquee:hover .os-marquee-down {
-  animation-play-state: paused;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .os-marquee-up,
   .os-marquee-down {
