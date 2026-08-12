@@ -18,6 +18,8 @@ import {
   SecondaryButton,
 } from '@/components/layout/auth/shared';
 
+const CONSENT_REQUIRED_MESSAGE = 'Personal data consent is required.';
+
 export function SignUpView({
   onClose,
   onLogIn,
@@ -31,9 +33,17 @@ export function SignUpView({
   const [password, setPassword] = useState('');
   const [repeatPassword, setRepeatPassword] = useState('');
   const [personalDataConsent, setPersonalDataConsent] = useState(false);
+  const [consentError, setConsentError] = useState<string>();
 
   const signup = useSignup();
   const google = useGoogleAuth();
+
+  // The Base UI checkbox has no native validity, so consent is gated here rather than by a round trip.
+  const checkConsent = () => {
+    if (personalDataConsent) return true;
+    setConsentError(CONSENT_REQUIRED_MESSAGE);
+    return false;
+  };
 
   return (
     <>
@@ -44,6 +54,7 @@ export function SignUpView({
         className="mt-4 flex flex-col"
         onSubmit={(event) => {
           event.preventDefault();
+          if (!checkConsent()) return;
           signup.mutate({ email, password, repeatPassword, personalDataConsent }, { onSuccess });
         }}
       >
@@ -89,7 +100,10 @@ export function SignUpView({
         <label className="mt-4 flex items-center gap-3 text-xs leading-[15px] text-white/50">
           <Checkbox
             checked={personalDataConsent}
-            onCheckedChange={setPersonalDataConsent}
+            onCheckedChange={(checked) => {
+              setPersonalDataConsent(checked);
+              if (checked) setConsentError(undefined);
+            }}
             className="data-checked:bg-primary size-6 shrink-0 rounded-[5px] border-0 bg-white/[0.04]"
           />
           <span>
@@ -99,7 +113,7 @@ export function SignUpView({
             </a>
           </span>
         </label>
-        <FieldError>{fieldError(signup.error, 'personalDataConsent')}</FieldError>
+        <FieldError>{consentError ?? fieldError(signup.error, 'personalDataConsent')}</FieldError>
 
         <FormError>{formError(signup.error)}</FormError>
 
@@ -123,7 +137,10 @@ export function SignUpView({
       <div className="mt-4">
         <GoogleButton
           disabled={google.isPending}
-          onClick={() => google.mutate({ next: window.location.pathname, personalDataConsent })}
+          onClick={() => {
+            if (!checkConsent()) return;
+            google.mutate({ next: window.location.pathname, personalDataConsent });
+          }}
         >
           Sign Up With Google
         </GoogleButton>

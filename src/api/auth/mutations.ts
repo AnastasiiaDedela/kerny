@@ -95,8 +95,18 @@ export function fieldError(error: unknown, field: string): string | undefined {
   return error instanceof ApiError ? error.fieldErrors[field] : undefined;
 }
 
+const normalizeMessage = (message: string) => message.trim().replace(/\.$/, '').toLowerCase();
+
 export function formError(error: unknown): string | undefined {
   if (!error) return undefined;
-  if (error instanceof ApiError) return error.message;
-  return 'Network error. Please check your connection and try again.';
+  if (!(error instanceof ApiError)) {
+    return 'Network error. Please check your connection and try again.';
+  }
+
+  // A single-field failure repeats its message as the envelope summary; fieldError already renders it.
+  const isRepeatOfFieldError = Object.values(error.fieldErrors).some(
+    (message) => normalizeMessage(message) === normalizeMessage(error.message)
+  );
+
+  return isRepeatOfFieldError ? undefined : error.message;
 }
