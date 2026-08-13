@@ -1,21 +1,7 @@
-'use client';
+import { requireAuth } from '@/lib/dal';
+import { WorkspaceShell } from '@/components/workspace/WorkspaceShell';
 
-import { usePathname } from 'next/navigation';
-import { WorkspaceHeader } from '@/components/workspace/WorkspaceHeader';
-import { WorkspaceSidebar } from '@/components/workspace/WorkspaceSidebar';
-
-const fullWidthRoutes = ['/workspace/settings'];
-
-export default function WorkspaceLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const pathname = usePathname();
-
-  return (
-    <>
-      <WorkspaceHeader />
-      <main className="mx-auto flex w-full max-w-340 flex-1 flex-col gap-6 px-5 pb-5 lg:flex-row lg:pb-10">
-        {!fullWidthRoutes.includes(pathname) && <WorkspaceSidebar />}
-        <div className="min-w-0 flex-1">{children}</div>
-      </main>
-    </>
-  );
+export default async function WorkspaceLayout({ children }: { children: React.ReactNode }) {
+  await requireAuth();
+  return <WorkspaceShell>{children}</WorkspaceShell>;
 }

@@ -1,5 +1,7 @@
 'use client';
 
+import { notFound } from 'next/navigation';
+
 import {
   useServer,
   useServerBackups,
@@ -7,8 +9,10 @@ import {
   useServerIpAddresses,
   type ServerDetail,
 } from '@/api/servers';
+import { ApiError } from '@/api/client';
 import { ServerInformation, type ServerInfo } from '@/components/workspace/ServerInformation';
 import { ServerManagement } from '@/components/workspace/ServerManagement';
+import { WorkspaceNotice } from '@/components/workspace/WorkspaceNotice';
 import type { HistoryEntry } from '@/components/workspace/ServerHistory';
 import type { IpAddressGroup } from '@/components/workspace/ServerIpAddresses';
 import { regionCountry, regionFlagSrc } from '@/lib/catalog';
@@ -53,12 +57,21 @@ function toServerInfo(server: ServerDetail): ServerInfo {
 }
 
 export function ServerDetailView({ serverId }: { serverId: string }) {
-  const { data } = useServer(serverId);
+  const { data, isPending, isError, error } = useServer(serverId);
   const { data: historyData } = useServerHistory(serverId);
   const { data: ipData } = useServerIpAddresses(serverId);
   const { data: backupsData } = useServerBackups(serverId);
 
-  const server = data?.server;
+  if (isError) {
+    if (error instanceof ApiError && error.status === 404) notFound();
+    throw error;
+  }
+
+  if (isPending || !data) {
+    return <WorkspaceNotice title="Loading server" description="Fetching server details." />;
+  }
+
+  const server = data.server;
 
   const history: HistoryEntry[] =
     historyData?.items.map((entry) => ({
@@ -84,8 +97,6 @@ export function ServerDetailView({ serverId }: { serverId: string }) {
         })),
     }))
     .filter((group) => group.rows.length > 0);
-
-  if (!server) return null;
 
   return (
     <div className="mt-8 grid grid-cols-1 items-stretch gap-5 lg:min-h-[958px] lg:grid-cols-[minmax(0,1fr)_280px]">
