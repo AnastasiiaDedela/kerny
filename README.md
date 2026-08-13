@@ -1,5 +1,20 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Environment
+
+Copy the template and fill it in before the first run:
+
+```bash
+cp .env.example .env.local
+```
+
+`API_UPSTREAM_URL` and `API_TRUSTED_ORIGIN` are required — the server refuses to
+start if either is missing or is not a valid URL. They are read only on the
+server, by the `/api/*` proxy in `src/lib/api-proxy.ts`.
+
+The same two variables must be set in every deployed environment (production,
+preview, staging) before shipping.
+
 ## Getting Started
 
 First, run the development server:

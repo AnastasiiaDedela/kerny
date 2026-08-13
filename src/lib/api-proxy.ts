@@ -1,7 +1,6 @@
 import type { NextRequest } from 'next/server';
 
-const UPSTREAM_URL = process.env.API_UPSTREAM_URL ?? 'https://api.kerny.tech';
-const TRUSTED_ORIGIN = process.env.API_TRUSTED_ORIGIN ?? 'https://kerny.tech';
+import { serverEnv } from '@/lib/env';
 
 const STRIPPED_HEADERS = [
   'connection',
@@ -29,13 +28,15 @@ function rewriteSetCookie(cookie: string, isSecureRequest: boolean) {
 }
 
 export async function proxyToApi(request: NextRequest, path: string[] = []) {
-  const upstreamUrl = new URL(['/api', ...path].join('/'), UPSTREAM_URL);
+  const { API_UPSTREAM_URL, API_TRUSTED_ORIGIN } = serverEnv();
+
+  const upstreamUrl = new URL(['/api', ...path].join('/'), API_UPSTREAM_URL);
   upstreamUrl.search = request.nextUrl.search;
 
   const headers = new Headers(request.headers);
   for (const header of STRIPPED_HEADERS) headers.delete(header);
-  headers.set('origin', TRUSTED_ORIGIN);
-  headers.set('referer', `${TRUSTED_ORIGIN}/`);
+  headers.set('origin', API_TRUSTED_ORIGIN);
+  headers.set('referer', `${API_TRUSTED_ORIGIN}/`);
 
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
 
