@@ -7,6 +7,19 @@ import { WorkspaceNotice } from '@/components/workspace/WorkspaceNotice';
 export function ServerList() {
   const { servers, isPending, isError } = useServerList();
 
+  if (isPending) {
+    return <WorkspaceNotice title="Loading servers" description="Fetching your servers." />;
+  }
+
+  if (isError) {
+    return (
+      <WorkspaceNotice
+        title="Couldn't load servers"
+        description="Refresh the page to try again."
+      />
+    );
+  }
+
   const rows: ServerRow[] = servers
     .filter((server) => server.status !== 'deleted')
     .map((server) => ({
@@ -19,8 +32,6 @@ export function ServerList() {
     }));
 
   if (rows.length === 0) {
-    if (isPending || isError) return null;
-
     return (
       <WorkspaceNotice
         title="No servers yet"
